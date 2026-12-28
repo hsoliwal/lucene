@@ -497,8 +497,27 @@ public class CharArrayMap<V> extends AbstractMap<Object, V> {
       final Map.Entry<Object, V> e = (Map.Entry<Object, V>) o;
       final Object key = e.getKey();
       final Object val = e.getValue();
+      // The built-in maps can resolve null-value membership with one slot lookup.
+      // Unknown subclasses keep their existing virtual get and value-comparison contract.
+      if (val == null && key != null) {
+        Class<?> owner = CharArrayMap.this.getClass();
+        if (owner == EmptyCharArrayMap.class) {
+          return false;
+        }
+        if (owner == CharArrayMap.class || owner == UnmodifiableCharArrayMap.class) {
+          return containsEntryAtSlot(key, val);
+        }
+      }
       final Object v = get(key);
       return v == null ? val == null : v.equals(val);
+    }
+
+    /** Uses the existing slot lookup once; caller has established the built-in owner. */
+    private boolean containsEntryAtSlot(Object key, Object val) {
+      final int slot =
+          key instanceof char[] text ? getSlot(text, 0, text.length) : getSlot(key.toString());
+      final Object v = values[slot];
+      return v == null ? val == null && keys[slot] != null : v.equals(val);
     }
 
     @Override

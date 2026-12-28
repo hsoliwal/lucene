@@ -127,8 +127,8 @@ public class TestTernaryLongHeap extends LuceneTestCase {
   }
 
   /**
-   * An accepted equal-minimum offer leaves every heap slot unchanged.
-   * PriorityQueue independently verifies the bounded top-k multiset.
+   * An accepted equal-minimum offer leaves every heap slot unchanged. PriorityQueue independently
+   * verifies the bounded top-k multiset.
    */
   public void testEqualMinimumOfferDoesNotSift() {
     for (int capacity : new int[] {1, 2, 3, 7, 31, 64}) {
@@ -138,15 +138,16 @@ public class TestTernaryLongHeap extends LuceneTestCase {
         Random random = new Random(0x4d334cL + (long) capacity * 17 + seed);
         for (int step = 0; step < 1000; step++) {
           long min = oracle.isEmpty() ? 0L : oracle.peek();
-          long value = switch (step % 13) {
-            case 0, 1, 2, 3, 4 -> min;
-            case 5 -> min == Long.MIN_VALUE ? Long.MIN_VALUE : min - 1;
-            case 6 -> min == Long.MAX_VALUE ? Long.MAX_VALUE : min + 1;
-            case 7 -> Long.MIN_VALUE;
-            case 8 -> Long.MAX_VALUE;
-            case 9 -> 0L;
-            default -> random.nextInt(43) - 21;
-          };
+          long value =
+              switch (step % 13) {
+                case 0, 1, 2, 3, 4 -> min;
+                case 5 -> min == Long.MIN_VALUE ? Long.MIN_VALUE : min - 1;
+                case 6 -> min == Long.MAX_VALUE ? Long.MAX_VALUE : min + 1;
+                case 7 -> Long.MIN_VALUE;
+                case 8 -> Long.MAX_VALUE;
+                case 9 -> 0L;
+                default -> random.nextInt(43) - 21;
+              };
           boolean full = oracle.size() == capacity;
           long[] before = heap.getHeapArray().clone();
           boolean expected = !full || value >= oracle.peek();
@@ -173,8 +174,8 @@ public class TestTernaryLongHeap extends LuceneTestCase {
   }
 
   /**
-   * Removing the last element does not alter the array's inactive slots or ownership.
-   * A subsequent empty pop retains its original exception class.
+   * Removing the last element does not alter the array's inactive slots or ownership. A subsequent
+   * empty pop retains its original exception class.
    */
   public void testSingletonPopPreservesArraySlotsAndException() {
     for (int capacity : new int[] {1, 2, 7, 31}) {

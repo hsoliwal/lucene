@@ -62,7 +62,7 @@ public class CharArrayMap<V> extends AbstractMap<Object, V> {
   }
 
   /**
-   * Creates a map from the mappings in another map.
+   * Creates a map from the mappings in another map without calling overridable insertion methods.
    *
    * @param c a map whose mappings to be copied
    * @param ignoreCase <code>false</code> if and only if the set should be case sensitive otherwise
@@ -70,7 +70,11 @@ public class CharArrayMap<V> extends AbstractMap<Object, V> {
    */
   public CharArrayMap(Map<?, ? extends V> c, boolean ignoreCase) {
     this(c.size(), ignoreCase);
-    putAll(c);
+    for (Map.Entry<?, ? extends V> entry : c.entrySet()) {
+      Object key = entry.getKey();
+      V value = entry.getValue();
+      putInternal(key instanceof char[] chars ? chars : key.toString().toCharArray(), value);
+    }
   }
 
   /** Create set from the supplied map (used internally for readonly maps...) */
@@ -188,6 +192,10 @@ public class CharArrayMap<V> extends AbstractMap<Object, V> {
    * modified. The user should never modify this text array after calling this method.
    */
   public V put(char[] text, V value) {
+    return putInternal(text, value);
+  }
+
+  private V putInternal(char[] text, V value) {
     if (ignoreCase) {
       CharacterUtils.toLowerCase(text, 0, text.length);
     }

@@ -27,6 +27,28 @@ import org.apache.lucene.tests.util.LuceneTestCase;
 import org.apache.lucene.util.SuppressForbidden;
 
 public class TestCharArraySet extends LuceneTestCase {
+  public void testCopyConstructorAvoidsOverrides() {
+    class GuardedSet extends CharArraySet {
+      int calls;
+
+      GuardedSet() {
+        super(List.of("KEY", "key"), true);
+      }
+
+      @Override
+      public boolean add(Object key) {
+        calls++;
+        return super.add(key);
+      }
+    }
+    GuardedSet set = new GuardedSet();
+    assertEquals(0, set.calls);
+    assertEquals(1, set.size());
+    assertTrue(set.contains("key"));
+    set.addAll(List.of("other"));
+    assertEquals(1, set.calls);
+    assertTrue(set.contains("OTHER"));
+  }
 
   static final String[] TEST_STOP_WORDS = {
     "a", "an", "and", "are", "as", "at", "be", "but", "by", "for", "if", "in", "into", "is", "it",

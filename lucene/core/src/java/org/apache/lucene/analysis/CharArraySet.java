@@ -54,7 +54,7 @@ public class CharArraySet extends AbstractSet<Object> {
   }
 
   /**
-   * Creates a set from a Collection of objects.
+   * Creates a set from a collection without calling overridable insertion methods.
    *
    * @param c a collection whose elements to be placed into the set
    * @param ignoreCase <code>false</code> if and only if the set should be case sensitive otherwise
@@ -62,7 +62,9 @@ public class CharArraySet extends AbstractSet<Object> {
    */
   public CharArraySet(Collection<?> c, boolean ignoreCase) {
     this(c.size(), ignoreCase);
-    addAll(c);
+    for (Object element : c) {
+      map.put(element, PLACEHOLDER);
+    }
   }
 
   /**

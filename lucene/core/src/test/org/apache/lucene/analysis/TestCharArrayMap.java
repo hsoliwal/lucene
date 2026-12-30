@@ -24,6 +24,25 @@ import java.util.Map;
 import org.apache.lucene.tests.util.LuceneTestCase;
 
 public class TestCharArrayMap extends LuceneTestCase {
+  public void testCopyConstructorPreservesArrayKeys() {
+    char[] key = "A\uD801\uDC00".toCharArray();
+    CharArrayMap<Integer> copy = new CharArrayMap<>(Map.of(key, 1), true);
+    assertEquals("A\uD801\uDC00", new String(key));
+    key[0] = 'Z';
+    assertEquals(1, copy.get("a\uD801\uDC28").intValue());
+  }
+
+  public void testCopyFromMapSnapshotsArrayKeys() {
+    char[] key = "KEY".toCharArray();
+    Map<char[], Integer> source = Map.of(key, 1);
+    CharArrayMap<Integer> constructed = new CharArrayMap<>(source, false);
+    CharArrayMap<Integer> copied = CharArrayMap.copy(source);
+    key[0] = 'Z';
+    assertEquals(1, constructed.get("KEY").intValue());
+    assertEquals(1, copied.get("KEY").intValue());
+    assertFalse(copied.containsKey("key"));
+  }
+
   public void testCopyConstructorAvoidsOverrides() {
     class GuardedMap extends CharArrayMap<Integer> {
       int calls;

@@ -27,6 +27,26 @@ import org.apache.lucene.tests.util.LuceneTestCase;
 import org.apache.lucene.util.SuppressForbidden;
 
 public class TestCharArraySet extends LuceneTestCase {
+  public void testCopyConstructorPreservesArrayElements() {
+    char[] key = "KEY".toCharArray();
+    CharArraySet copy = new CharArraySet(List.of(key, "key"), true);
+    assertEquals("KEY", new String(key));
+    key[0] = 'Z';
+    assertEquals(1, copy.size());
+    assertTrue(copy.contains("key"));
+  }
+
+  public void testCopyFromSetSnapshotsArrayElements() {
+    char[] key = "KEY".toCharArray();
+    Set<char[]> source = Set.of(key);
+    CharArraySet constructed = new CharArraySet(source, false);
+    CharArraySet copied = CharArraySet.copy(source);
+    key[0] = 'Z';
+    assertTrue(constructed.contains("KEY"));
+    assertTrue(copied.contains("KEY"));
+    assertFalse(copied.contains("key"));
+  }
+
   public void testCopyConstructorAvoidsOverrides() {
     class GuardedSet extends CharArraySet {
       int calls;

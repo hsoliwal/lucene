@@ -62,15 +62,20 @@ public class CharArrayMap<V> extends AbstractMap<Object, V> {
   }
 
   /**
-   * Creates a map from the mappings in another map.
+   * Creates a map from the mappings in another map without calling overridable insertion methods.
+   * The constructor copies {@code char[]} keys before inserting them.
    *
-   * @param c a map whose mappings to be copied
-   * @param ignoreCase <code>false</code> if and only if the set should be case sensitive otherwise
-   *     <code>true</code>.
+   * @param c the source map
+   * @param ignoreCase whether to ignore case when matching keys
    */
   public CharArrayMap(Map<?, ? extends V> c, boolean ignoreCase) {
     this(c.size(), ignoreCase);
-    putAll(c);
+    for (Map.Entry<?, ? extends V> entry : c.entrySet()) {
+      Object key = entry.getKey();
+      V value = entry.getValue();
+      putInternal(
+          key instanceof char[] chars ? chars.clone() : key.toString().toCharArray(), value);
+    }
   }
 
   /** Create set from the supplied map (used internally for readonly maps...) */
@@ -188,6 +193,10 @@ public class CharArrayMap<V> extends AbstractMap<Object, V> {
    * modified. The user should never modify this text array after calling this method.
    */
   public V put(char[] text, V value) {
+    return putInternal(text, value);
+  }
+
+  private V putInternal(char[] text, V value) {
     if (ignoreCase) {
       CharacterUtils.toLowerCase(text, 0, text.length);
     }
@@ -554,13 +563,11 @@ public class CharArrayMap<V> extends AbstractMap<Object, V> {
   }
 
   /**
-   * Returns a copy of the given map as a {@link CharArrayMap}. If the given map is a {@link
-   * CharArrayMap} the ignoreCase property will be preserved.
+   * Copies the given map. For a {@link CharArrayMap}, the copy preserves case sensitivity.
+   * Otherwise, the copy is case sensitive and copies any {@code char[]} keys.
    *
-   * @param map a map to copy
-   * @return a copy of the given map as a {@link CharArrayMap}. If the given map is a {@link
-   *     CharArrayMap} the ignoreCase property as well as the matchVersion will be of the given map
-   *     will be preserved.
+   * @param map the source map
+   * @return a copy of the given map
    */
   @SuppressWarnings("unchecked")
   public static <V> CharArrayMap<V> copy(final Map<?, ? extends V> map) {

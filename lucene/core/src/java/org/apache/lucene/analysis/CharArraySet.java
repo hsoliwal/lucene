@@ -54,15 +54,17 @@ public class CharArraySet extends AbstractSet<Object> {
   }
 
   /**
-   * Creates a set from a Collection of objects.
+   * Creates a set from a collection without calling overridable insertion methods. The constructor
+   * copies {@code char[]} elements before inserting them.
    *
-   * @param c a collection whose elements to be placed into the set
-   * @param ignoreCase <code>false</code> if and only if the set should be case sensitive otherwise
-   *     <code>true</code>.
+   * @param c the source collection
+   * @param ignoreCase whether to ignore case when matching elements
    */
   public CharArraySet(Collection<?> c, boolean ignoreCase) {
     this(c.size(), ignoreCase);
-    addAll(c);
+    for (Object element : c) {
+      map.put(element instanceof char[] chars ? chars.clone() : element, PLACEHOLDER);
+    }
   }
 
   /**
@@ -143,13 +145,11 @@ public class CharArraySet extends AbstractSet<Object> {
   }
 
   /**
-   * Returns a copy of the given set as a {@link CharArraySet}. If the given set is a {@link
-   * CharArraySet} the ignoreCase property will be preserved.
+   * Copies the given set. For a {@link CharArraySet}, the copy preserves case sensitivity.
+   * Otherwise, the copy is case sensitive and copies any {@code char[]} elements.
    *
-   * @param set a set to copy
-   * @return a copy of the given set as a {@link CharArraySet}. If the given set is a {@link
-   *     CharArraySet} the ignoreCase property as well as the matchVersion will be of the given set
-   *     will be preserved.
+   * @param set the source set
+   * @return a copy of the given set
    */
   public static CharArraySet copy(final Set<?> set) {
     if (set == EMPTY_SET) return EMPTY_SET;

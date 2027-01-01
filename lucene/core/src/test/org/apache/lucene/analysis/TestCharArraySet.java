@@ -27,6 +27,48 @@ import org.apache.lucene.tests.util.LuceneTestCase;
 import org.apache.lucene.util.SuppressForbidden;
 
 public class TestCharArraySet extends LuceneTestCase {
+  public void testCopyConstructorPreservesArrayElements() {
+    char[] key = "KEY".toCharArray();
+    CharArraySet copy = new CharArraySet(List.of(key, "key"), true);
+    assertEquals("KEY", new String(key));
+    key[0] = 'Z';
+    assertEquals(1, copy.size());
+    assertTrue(copy.contains("key"));
+  }
+
+  public void testCopyFromSetSnapshotsArrayElements() {
+    char[] key = "KEY".toCharArray();
+    Set<char[]> source = Set.of(key);
+    CharArraySet constructed = new CharArraySet(source, false);
+    CharArraySet copied = CharArraySet.copy(source);
+    key[0] = 'Z';
+    assertTrue(constructed.contains("KEY"));
+    assertTrue(copied.contains("KEY"));
+    assertFalse(copied.contains("key"));
+  }
+
+  public void testCopyConstructorAvoidsOverrides() {
+    class GuardedSet extends CharArraySet {
+      int calls;
+
+      GuardedSet() {
+        super(List.of("KEY", "key"), true);
+      }
+
+      @Override
+      public boolean add(Object key) {
+        calls++;
+        return super.add(key);
+      }
+    }
+    GuardedSet set = new GuardedSet();
+    assertEquals(0, set.calls);
+    assertEquals(1, set.size());
+    assertTrue(set.contains("key"));
+    set.addAll(List.of("other"));
+    assertEquals(1, set.calls);
+    assertTrue(set.contains("OTHER"));
+  }
 
   static final String[] TEST_STOP_WORDS = {
     "a", "an", "and", "are", "as", "at", "be", "but", "by", "for", "if", "in", "into", "is", "it",

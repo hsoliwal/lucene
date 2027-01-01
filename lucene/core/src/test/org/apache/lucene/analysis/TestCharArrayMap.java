@@ -24,6 +24,47 @@ import java.util.Map;
 import org.apache.lucene.tests.util.LuceneTestCase;
 
 public class TestCharArrayMap extends LuceneTestCase {
+  public void testCopyConstructorPreservesArrayKeys() {
+    char[] key = "A\uD801\uDC00".toCharArray();
+    CharArrayMap<Integer> copy = new CharArrayMap<>(Map.of(key, 1), true);
+    assertEquals("A\uD801\uDC00", new String(key));
+    key[0] = 'Z';
+    assertEquals(1, copy.get("a\uD801\uDC28").intValue());
+  }
+
+  public void testCopyFromMapSnapshotsArrayKeys() {
+    char[] key = "KEY".toCharArray();
+    Map<char[], Integer> source = Map.of(key, 1);
+    CharArrayMap<Integer> constructed = new CharArrayMap<>(source, false);
+    CharArrayMap<Integer> copied = CharArrayMap.copy(source);
+    key[0] = 'Z';
+    assertEquals(1, constructed.get("KEY").intValue());
+    assertEquals(1, copied.get("KEY").intValue());
+    assertFalse(copied.containsKey("key"));
+  }
+
+  public void testCopyConstructorAvoidsOverrides() {
+    class GuardedMap extends CharArrayMap<Integer> {
+      int calls;
+
+      GuardedMap() {
+        super(Map.of("KEY", 1), true);
+      }
+
+      @Override
+      public Integer put(Object key, Integer value) {
+        calls++;
+        return super.put(key, value);
+      }
+    }
+    GuardedMap map = new GuardedMap();
+    assertEquals(0, map.calls);
+    assertEquals(1, map.get("key").intValue());
+    map.putAll(Map.of("other", 2));
+    assertEquals(1, map.calls);
+    assertTrue(map.containsKey("OTHER"));
+  }
+
   public void doRandom(int iter, boolean ignoreCase) {
     CharArrayMap<Integer> map = new CharArrayMap<>(1, ignoreCase);
     HashMap<String, Integer> hmap = new HashMap<>();
